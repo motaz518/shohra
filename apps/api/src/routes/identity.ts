@@ -150,7 +150,7 @@ async function exchangeRealCode(env: AppContext['env'], provider: 'google' | 'x'
   });
   if (!tokenRes.ok) throw new HttpError(400, 'OAUTH_EXCHANGE_FAILED', 'X rejected the sign-in code.');
   const tokenJson = (await tokenRes.json()) as { access_token: string };
-  const meRes = await fetch('https://api.twitter.com/2/users/me?user.fields=name,username,verified', {
+  const meRes = await fetch('https://api.twitter.com/2/users/me?user.fields=name,username,verified,confirmed_email', {
     headers: { authorization: `Bearer ${tokenJson.access_token}` },
   });
   if (!meRes.ok) throw new HttpError(400, 'OAUTH_PROFILE_FAILED', 'Could not read the X profile.');
@@ -298,7 +298,7 @@ export function identityRouter(ctx: AppContext): Router {
                 response_type: 'code',
                 client_id: env.OAUTH_X_CLIENT_ID,
                 redirect_uri: redirectUri(env, provider),
-                scope: 'tweet.read users.read',
+                scope: 'tweet.read users.read users.email',
                 state,
               })}`;
         return res.json({ provider, configured: true, url, state });
@@ -456,7 +456,7 @@ export function identityRouter(ctx: AppContext): Router {
         const url =
           provider === 'google'
             ? `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({ client_id: env.OAUTH_GOOGLE_CLIENT_ID, redirect_uri: redirectUri(env, provider), response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' })}`
-            : `https://twitter.com/i/oauth2/authorize?${new URLSearchParams({ response_type: 'code', client_id: env.OAUTH_X_CLIENT_ID, redirect_uri: redirectUri(env, provider), scope: 'tweet.read users.read', state })}`;
+            : `https://twitter.com/i/oauth2/authorize?${new URLSearchParams({ response_type: 'code', client_id: env.OAUTH_X_CLIENT_ID, redirect_uri: redirectUri(env, provider), scope: 'tweet.read users.read users.email', state })}`;
         return res.json({ provider, configured: true, url, state });
       }
       if (env.NODE_ENV === 'production') throw new HttpError(503, 'OAUTH_NOT_CONFIGURED', `${provider === 'google' ? 'Google' : 'X'} sign-in is not configured yet.`);
