@@ -24,6 +24,12 @@ export interface ApiEnv {
   APP_URL: string;
   MAIL_FROM: string;
   RESEND_API_KEY: string;
+  /** Seed the full demo dataset (tests / local previews). Off by default. */
+  SEED_DEMO: boolean;
+  /** Owner (super admin) account created by the clean seed. */
+  OWNER_EMAIL: string;
+  OWNER_PASSWORD: string;
+  OWNER_NAME: string;
   OAUTH_GOOGLE_CLIENT_ID: string;
   OAUTH_GOOGLE_CLIENT_SECRET: string;
   OAUTH_X_CLIENT_ID: string;
@@ -72,6 +78,10 @@ export function loadEnv(src: NodeJS.ProcessEnv = process.env): ApiEnv {
     APP_URL: src.APP_URL || src.RENDER_EXTERNAL_URL || 'http://localhost:5173',
     MAIL_FROM: src.MAIL_FROM || 'owner@shohra.app',
     RESEND_API_KEY: src.RESEND_API_KEY ?? '',
+    SEED_DEMO: src.SEED_DEMO === '1' || src.SEED_DEMO === 'true',
+    OWNER_EMAIL: src.OWNER_EMAIL ?? '',
+    OWNER_PASSWORD: src.OWNER_PASSWORD ?? '',
+    OWNER_NAME: src.OWNER_NAME ?? '',
     OAUTH_GOOGLE_CLIENT_ID: src.OAUTH_GOOGLE_CLIENT_ID ?? '',
     OAUTH_GOOGLE_CLIENT_SECRET: src.OAUTH_GOOGLE_CLIENT_SECRET ?? '',
     OAUTH_X_CLIENT_ID: src.OAUTH_X_CLIENT_ID ?? '',

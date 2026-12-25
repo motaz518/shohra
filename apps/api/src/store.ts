@@ -482,7 +482,7 @@ export class Store {
     latencies: [],
     requests: 0,
     rateLimitHits: 0,
-    queueDepthBase: 12,
+    queueDepthBase: 0,
     storageBytes: 0,
     cdnEgressBytes: 0,
     startedAt: new Date().toISOString(),
@@ -491,7 +491,10 @@ export class Store {
   private seq = 0;
 
   constructor(public env: ApiEnv, opts: { seed?: boolean } = {}) {
-    if (opts.seed !== false) this.seed();
+    if (opts.seed !== false) {
+      if (this.env.SEED_DEMO) this.seedDemo();
+      else this.seed();
+    }
   }
 
   nextSeq(): number {
@@ -591,7 +594,57 @@ export class Store {
   // -------------------------------------------------------------------------
   // Seed
   // -------------------------------------------------------------------------
+  // Production seed: a clean platform with only the owner (super admin) account.
   private seed(): void {
+    const now = Date.now();
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const env = this.env;
+    const ownerEmail = (env.OWNER_EMAIL || 'super@shohra.app').trim().toLowerCase();
+    const ownerPassword = env.OWNER_PASSWORD || 'ChangeMe!2026';
+    const ownerName = env.OWNER_NAME || 'المدير العام';
+    const domain = env.MAIL_FROM.split('@')[1] || 'shohra.app';
+
+    this.users = [
+      {
+        id: 'u_super',
+        email: ownerEmail,
+        passwordHash: hashPassword(ownerPassword),
+        hasPassword: true,
+        emailVerified: true,
+        counters: { profileViews: 0, loginStreak: 0, unreadBadges: 0, onboardingStep: 0, testMetric: 0 },
+        name: ownerName,
+        handle: 'owner',
+        role: 'SUPER_ADMIN',
+        status: 'active',
+        kycStatus: 'none',
+        riskFlags: [],
+        walletCents: 0,
+        hue: 270,
+        createdAt: iso(now),
+      },
+    ];
+
+    // Owner-controlled transactional mail routing (addresses + DNS checklist state).
+    this.mailRoutes = [
+      { id: 'mail_owner', address: `owner@${domain}`, purpose: 'owner', provider: 'resend', enabled: true, forwardTo: `owner@${domain}`, updatedAt: iso(now) },
+      { id: 'mail_billing', address: `billing@${domain}`, purpose: 'billing', provider: 'resend', enabled: true, forwardTo: `billing@${domain}`, updatedAt: iso(now) },
+      { id: 'mail_support', address: `support@${domain}`, purpose: 'support', provider: 'resend', enabled: true, forwardTo: `support@${domain}`, updatedAt: iso(now) },
+      { id: 'mail_security', address: `security@${domain}`, purpose: 'security', provider: 'resend', enabled: true, forwardTo: `security@${domain}`, updatedAt: iso(now) },
+      { id: 'mail_noreply', address: `no-reply@${domain}`, purpose: 'noreply', provider: 'resend', enabled: true, forwardTo: `owner@${domain}`, updatedAt: iso(now) },
+    ];
+
+    // Feature flags (all other collections start empty).
+    this.featureFlags = FLAG_CATALOGUE.map((f) => ({
+      key: f.key,
+      enabled: f.defaultEnabled,
+      updatedAt: iso(now),
+      updatedBy: 'u_super',
+    }));
+    this.seq = 1;
+  }
+
+  // Demo seed for tests and local previews (SEED_DEMO=1). Never used in production unless requested.
+  private seedDemo(): void {
     const now = Date.now();
     const iso = (ms: number) => new Date(ms).toISOString();
     const daysAgo = (d: number) => iso(now - d * 86400_000);

@@ -3,20 +3,14 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE, ApiError, getToken } from '../lib/api';
 import { useAuth, type SessionUser } from '../lib/auth';
 import { useI18n } from '../lib/i18n';
-import { roleLabel } from '../lib/labels';
-import { Avatar, Button, Card, ErrorNote, Icon } from '../components/ui';
+import { Button, Card, ErrorNote, Icon } from '../components/ui';
 import { ShohraLogo } from '../components/Logo';
 
-const DEMO_ACCOUNTS = [
-  { email: 'super@shohra.app', name: 'Noura Al-Saud', role: 'SUPER_ADMIN', hue: 280 },
-  { email: 'admin@shohra.app', name: 'Faisal Rahman', role: 'ADMIN', hue: 210 },
-  { email: 'mod@shohra.app', name: 'Hala Mansour', role: 'MODERATOR', hue: 160 },
-  { email: 'finance@shohra.app', name: 'Tariq Aziz', role: 'FINANCE_OPS', hue: 35 },
-  { email: 'lina@shohra.app', name: 'Lina Al-Harbi', role: 'CREATOR', hue: 320 },
-  { email: 'sara@shohra.app', name: 'Sara Khalid', role: 'SUBSCRIBER', hue: 140 },
-];
-
 type Mode = 'login' | 'signup' | 'verify' | 'forgot' | 'reset';
+interface OAuthProviders {
+  google: boolean;
+  x: boolean;
+}
 
 export function LoginPage() {
   const { user, login, signup, completeOauth, refresh } = useAuth();
@@ -24,8 +18,9 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [mode, setMode] = useState<Mode>('login');
-  const [email, setEmail] = useState('super@shohra.app');
-  const [password, setPassword] = useState('demo1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [providers, setProviders] = useState<OAuthProviders>({ google: false, x: false });
   const [name, setName] = useState('');
   const [signupRole, setSignupRole] = useState<'SUBSCRIBER' | 'CREATOR'>('SUBSCRIBER');
   const [error, setError] = useState('');
@@ -36,6 +31,21 @@ export function LoginPage() {
   const [devCode, setDevCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [unverified, setUnverified] = useState(false);
+
+  // Show social sign-in buttons only when the server has that provider enabled.
+  useEffect(() => {
+    let alive = true;
+    void apiCall<OAuthProviders>('/api/auth/oauth/providers')
+      .then((p) => {
+        if (alive) setProviders({ google: !!p.google, x: !!p.x });
+      })
+      .catch(() => {
+        /* keep hidden */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Deep links from email: /login?verify=<token> or /login?reset=<token>
   useEffect(() => {
@@ -83,22 +93,6 @@ export function LoginPage() {
         setInfo(t('بريدك غير مؤكد. أدخل الرمز المرسل إليك أو أعد الإرسال.', 'Your email is not verified. Enter the code we sent you or resend it.'));
         return;
       }
-      navigate('/app', { replace: true });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('تعذّر تسجيل الدخول', 'Could not sign in'));
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const quickLogin = async (acct: string) => {
-    setError('');
-    setInfo('');
-    setBusy(acct);
-    setEmail(acct);
-    setPassword('demo1234');
-    try {
-      await login(acct, 'demo1234');
       navigate('/app', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('تعذّر تسجيل الدخول', 'Could not sign in'));
@@ -315,15 +309,19 @@ export function LoginPage() {
                 <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === 'form'} icon="arrow">
                   {t('دخول', 'Sign in')}
                 </Button>
-                <div className="flex items-center gap-3 pt-1">
-                  <span className="h-px flex-1 bg-white/10" />
-                  <span className="text-[11px] text-slate-500">{t('أو تابع عبر', 'Or continue with')}</span>
-                  <span className="h-px flex-1 bg-white/10" />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button type="button" onClick={() => void oauth('google')} icon="globe" className="w-full">Google</Button>
-                  <Button type="button" onClick={() => void oauth('x')} icon="sparkles" className="w-full">X</Button>
-                </div>
+                {(providers.google || providers.x) && (
+                  <>
+                    <div className="flex items-center gap-3 pt-1">
+                      <span className="h-px flex-1 bg-white/10" />
+                      <span className="text-[11px] text-slate-500">{t('أو تابع عبر', 'Or continue with')}</span>
+                      <span className="h-px flex-1 bg-white/10" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {providers.google && <Button type="button" onClick={() => void oauth('google')} icon="globe" className="w-full">Google</Button>}
+                      {providers.x && <Button type="button" onClick={() => void oauth('x')} icon="sparkles" className="w-full">X</Button>}
+                    </div>
+                  </>
+                )}
               </form>
             )}
 
@@ -355,10 +353,12 @@ export function LoginPage() {
                 <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === 'form'} icon="sparkles">
                   {t('إنشاء الحساب', 'Create account')}
                 </Button>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button type="button" onClick={() => void oauth('google')} icon="globe" className="w-full">Google</Button>
-                  <Button type="button" onClick={() => void oauth('x')} icon="sparkles" className="w-full">X</Button>
-                </div>
+                {(providers.google || providers.x) && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {providers.google && <Button type="button" onClick={() => void oauth('google')} icon="globe" className="w-full">Google</Button>}
+                    {providers.x && <Button type="button" onClick={() => void oauth('x')} icon="sparkles" className="w-full">X</Button>}
+                  </div>
+                )}
               </form>
             )}
 
@@ -434,35 +434,6 @@ export function LoginPage() {
             )}
           </Card>
 
-          {mode === 'login' && (
-            <Card className="p-4 sm:p-5">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <div className="text-sm font-bold text-white">{t('حسابات تجريبية', 'Demo accounts')}</div>
-                  <div className="text-xs text-slate-400">{t('كلمة المرور للجميع: demo1234', 'Password for all: demo1234')}</div>
-                </div>
-                <Icon name="users" className="w-5 h-5 text-brand-300" />
-              </div>
-              <div className="grid sm:grid-cols-2 gap-2">
-                {DEMO_ACCOUNTS.map((a) => (
-                  <button
-                    key={a.email}
-                    type="button"
-                    onClick={() => void quickLogin(a.email)}
-                    disabled={busy !== null}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl border border-white/8 bg-white/[0.03] hover:border-brand-400/40 hover:bg-brand-500/10 transition text-start disabled:opacity-50"
-                  >
-                    <Avatar name={a.name} hue={a.hue} size={34} />
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-bold text-slate-100 truncate">{roleLabel(a.role, lang)}</span>
-                      <span dir="ltr" className="block text-[11px] text-slate-400 truncate">{a.email}</span>
-                    </span>
-                    {busy === a.email && <span className="spinner w-4 h-4 ms-auto" />}
-                  </button>
-                ))}
-              </div>
-            </Card>
-          )}
         </div>
       </section>
     </div>

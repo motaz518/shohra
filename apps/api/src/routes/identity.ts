@@ -266,6 +266,15 @@ export function identityRouter(ctx: AppContext): Router {
   );
 
   // ---------------- OAuth (Google / X) ----------------
+  r.get('/auth/oauth/providers', (_req, res) => {
+    const sandbox = env.NODE_ENV !== 'production';
+    res.json({
+      google: providerConfigured(env, 'google') || sandbox,
+      x: providerConfigured(env, 'x') || sandbox,
+      configured: { google: providerConfigured(env, 'google'), x: providerConfigured(env, 'x') },
+    });
+  });
+
   r.get(
     '/auth/oauth/:provider/start',
     rateLimit(ctx, 'oauth-start', 30, 60_000),
