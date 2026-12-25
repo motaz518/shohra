@@ -1,0 +1,27 @@
+# Fly.io deployment — deploy from this folder with: fly deploy
+# First time: fly apps create shohra-<something-unique> && fly volumes create shohra_data --size 1
+app = "shohra"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "4000"
+  HOST = "0.0.0.0"
+  SERVE_WEB = "1"
+  WEB_DIST = "../web/dist"
+  PERSIST_FILE = "/data/store.json"
+  NODE_ENV = "production"
+
+[[mounts]]
+  source = "shohra_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]

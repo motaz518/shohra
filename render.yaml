@@ -1,0 +1,38 @@
+# Render Blueprint — deploys Shohra as one web service (web app + API on the same URL).
+# Usage: push this repo to GitHub, then in Render: New > Blueprint > pick the repo.
+services:
+  - type: web
+    name: shohra
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SERVE_WEB
+        value: "1"
+      - key: WEB_DIST
+        value: ../web/dist
+      - key: PERSIST_FILE
+        value: data/store.json
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PLAYBACK_SIGNING_SECRET
+        generateValue: true
+      - key: CARD_WEBHOOK_SECRET
+        generateValue: true
+      - key: CRYPTO_WEBHOOK_SECRET
+        generateValue: true
+      - key: LIVE_WEBHOOK_SECRET
+        generateValue: true
+      # APP_URL and CORS_ORIGIN default to Render's RENDER_EXTERNAL_URL automatically.
+      # Add these in the Render dashboard after the first deploy:
+      # RESEND_API_KEY=...   (real verification / reset emails, from resend.com)
+      # MAIL_FROM=onboarding@resend.dev  (or owner@<your-domain> after verifying the domain in Resend)
+      # OAUTH_GOOGLE_CLIENT_ID / OAUTH_GOOGLE_CLIENT_SECRET / OAUTH_X_CLIENT_ID / OAUTH_X_CLIENT_SECRET

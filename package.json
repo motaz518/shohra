@@ -1,0 +1,27 @@
+{
+  "name": "shohra",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shohra (شهرة) — creator subscription platform with full admin control, real-time dashboard and cross-device PWA.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @shohra/api",
+    "dev:web": "npm run dev -w @shohra/web",
+    "build": "npm run build -w @shohra/web",
+    "typecheck": "npm run typecheck -w @shohra/api && npm run typecheck -w @shohra/web",
+    "test": "npm run test -w @shohra/api && npm run test -w @shohra/web",
+    "start": "npm run start -w @shohra/api",
+    "serve": "npm run build -w @shohra/web && npm run start -w @shohra/api",
+    "backup": "bash deploy/backup.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

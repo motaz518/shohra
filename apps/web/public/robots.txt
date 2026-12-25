@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Allow: /support
+Allow: /terms
+Allow: /privacy
+Allow: /content-policy
+Disallow: /admin
+Disallow: /admin/
+Disallow: /studio
+Disallow: /library
+Disallow: /watch/
+Disallow: /app
+Disallow: /login
+Disallow: /api/
+
+Sitemap: https://shohra.com/sitemap.xml

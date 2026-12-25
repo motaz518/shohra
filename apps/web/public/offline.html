@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b12" />
+    <title>Shohra — غير متصل · Offline</title>
+    <style>
+      :root { color-scheme: dark; }
+      html, body { margin: 0; min-height: 100%; background: #0b0b12; color: #f5f3ff; font-family: 'IBM Plex Sans Arabic', 'Inter', 'Segoe UI', Tahoma, sans-serif; }
+      main { min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+      .card { max-width: 420px; width: 100%; text-align: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 32px 24px; }
+      .badge { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px; background: linear-gradient(135deg,#7c3aed,#a21caf,#f59e0b); display: grid; place-items: center; font-size: 28px; }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p { margin: 0 0 20px; color: #b9b4d0; font-size: 14px; line-height: 1.7; }
+      button { min-height: 48px; padding: 0 24px; border-radius: 14px; border: 0; background: #7c3aed; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+      .ltr { direction: ltr; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="card">
+        <div class="badge">★</div>
+        <h1>أنت غير متصل · You are offline</h1>
+        <p>المحتوى الخاص والبث المباشر يحتاجان اتصالاً بالإنترنت. · Private media and live streams always need a connection.</p>
+        <button onclick="location.reload()">إعادة المحاولة · Try again</button>
+      </div>
+    </main>
+  </body>
+</html>
