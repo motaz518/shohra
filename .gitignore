@@ -9,3 +9,7 @@ coverage/
 apps/api/data/*.json
 apps/api/data/*.tmp
 backups/
+
+# local scratch files
+cyan_checkout.cjs
+.cloud-attachments/
